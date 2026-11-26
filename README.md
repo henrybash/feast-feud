@@ -235,3 +235,10 @@ data/               created on first run: settings, question sets, photos (not i
 .env.example        all settings, copy to .env
 tools/              builds the one-file Docker installer
 ```
+
+## License
+
+[MIT](LICENSE). Free to use, change and share.
+
+The background-removal models in `public/booth/bg/models/` are Google's MediaPipe selfie
+segmentation models, distributed under the Apache License 2.0.
