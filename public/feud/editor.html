@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Feast Feud · Editor</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/shared/pages.css">
+  <link rel="stylesheet" href="/feud/editor.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a href="/" class="crumb">← Reunion home</a>
+      <h1>Feast Feud <em>editor</em></h1>
+      <a class="btn small ghost" href="/feud/host">Host remote</a>
+      <a class="btn small ghost" href="/feud/board" target="_blank">Board ↗</a>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="questions" class="on">Questions</button>
+      <button data-tab="settings">Teams &amp; rounds</button>
+    </nav>
+
+    <!-- ================= QUESTIONS ================= -->
+    <section id="tab-questions">
+      <div class="setbar card">
+        <label class="field grow"><span>Question set</span><select id="set-select"></select></label>
+        <div class="setbar-btns">
+          <button class="btn small ghost" id="set-new">New set</button>
+          <button class="btn small ghost" id="set-dup">Duplicate</button>
+          <button class="btn small ghost" id="set-import">Import…</button>
+          <button class="btn small ghost" id="set-export">Export</button>
+          <button class="btn small ghost danger" id="set-delete">Delete</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="field"><span>Set name</span><input id="set-title" maxlength="60"></label>
+        <p class="hint">Up to 8 answers per question. Points are "out of 100 people surveyed" — the board multiplies them in double and triple rounds. Rounds use the questions in this order unless the host picks another.</p>
+        <div id="questions"></div>
+        <button class="btn ghost add" id="add-q">+ Add a question</button>
+
+        <h2 class="fm-h">Fast Feast <em>questions</em></h2>
+        <p class="hint">The bonus round: two players answer the same 5 questions against the clock.</p>
+        <div id="fastmoney"></div>
+        <button class="btn ghost add" id="add-fm">+ Add a Fast Feast question</button>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="tab-settings" class="hidden">
+      <div class="settings-grid">
+        <div class="card">
+          <h2>Show</h2>
+          <label class="field"><span>Game title</span><input id="s-title" maxlength="40"></label>
+          <label class="field"><span>Subtitle on the title screen</span><input id="s-subtitle" maxlength="80"></label>
+          <h2>Teams</h2>
+          <div id="teams"></div>
+        </div>
+
+        <div class="card">
+          <h2>Rounds</h2>
+          <label class="field"><span>Number of rounds</span><input id="s-rounds" type="number" min="1" max="20"></label>
+          <div class="field"><span>Points per round</span><div id="mults" class="mults"></div></div>
+          <h2>Fast Feast</h2>
+          <label class="switch"><input type="checkbox" id="s-fm"><span></span>Offer the Fast Feast bonus round</label>
+          <div class="row3">
+            <label class="field"><span>Goal</span><input id="s-fm-target" type="number" min="50" max="500"></label>
+            <label class="field"><span>Player 1 secs</span><input id="s-fm-s1" type="number" min="5" max="120"></label>
+            <label class="field"><span>Player 2 secs</span><input id="s-fm-s2" type="number" min="5" max="120"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Sound</h2>
+          <label class="switch"><input type="checkbox" id="s-sound"><span></span>Sound effects</label>
+          <label class="field"><span>Sounds play on</span>
+            <select id="s-out"><option value="board">The TV / board</option><option value="host">The host's phone (TV has no speaker)</option><option value="both">Both</option></select></label>
+          <label class="field"><span>Volume</span><input id="s-volume" type="range" min="0" max="1" step="0.05"></label>
+          <h2>Questions</h2>
+          <label class="switch"><input type="checkbox" id="s-hideq"><span></span>Start each question blurred until the host reveals it</label>
+          <div class="field"><span>Try the sounds (on this device)</span>
+            <div class="chips" id="sound-test">
+              <button type="button" data-s="reveal">Reveal</button>
+              <button type="button" data-s="strike">Strike</button>
+              <button type="button" data-s="award">Points</button>
+              <button type="button" data-s="round">New round</button>
+              <button type="button" data-s="intro">Title</button>
+              <button type="button" data-s="win">Win</button>
+              <button type="button" data-s="lose">Lose</button>
+              <button type="button" data-s="timeUp">Time up</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="savebar" id="savebar">
+      <span id="save-status" class="hint">All changes saved</span>
+      <button class="btn ghost" id="play-set">Play this set</button>
+      <button class="btn pumpkin" id="save">Save</button>
+    </div>
+  </div>
+
+  <div class="dialog-bg hidden" id="dialog-bg">
+    <div class="dialog card">
+      <h2>Import <em>questions</em></h2>
+      <p class="hint">Choose a <b>.json</b> file exported from this editor, or paste questions as text — one question per block, answers underneath with their points:</p>
+<pre class="sample">Name something you eat with turkey.
+Stuffing 40
+Gravy 30
+Cranberry sauce 20
+
+Name a fall activity.
+Raking leaves 45
+Apple picking 30</pre>
+      <textarea id="import-text" rows="9" placeholder="Paste questions here…"></textarea>
+      <div class="dialog-row">
+        <label class="btn ghost small file">Choose .json file<input type="file" id="import-file" accept=".json,application/json,.txt,text/plain"></label>
+        <span class="grow"></span>
+        <select id="import-mode"><option value="append">Add to this set</option><option value="new">Make a new set</option></select>
+        <button class="btn ghost small" id="import-cancel">Cancel</button>
+        <button class="btn pumpkin small" id="import-go">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/feud/sfx.js"></script>
+  <script src="/feud/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* Virtual backgrounds on the booth screen */
+.bgview { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bg-loading { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(255, 250, 240, .92); color: var(--brown);
+  padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; box-shadow: var(--shadow-sm); white-space: nowrap; }
+
+.bg-picker { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; max-width: 100%; transition: opacity .2s; }
+.controls.busy ~ .bg-picker, .bg-picker.busy { opacity: .35; pointer-events: none; }
+.bg-list { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px; max-width: 100%; scrollbar-width: none; }
+.bg-list::-webkit-scrollbar { display: none; }
+.bg-item { flex-shrink: 0; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.bg-item .th { width: clamp(64px, 9vh, 96px); aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--cream-2);
+  box-shadow: 0 0 0 3px var(--paper), var(--shadow-sm); transition: transform .15s, box-shadow .15s; display: grid; place-items: center; }
+.bg-item .th canvas, .bg-item .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bg-item .th .none { font-size: 1.4rem; color: var(--muted); }
+.bg-item span.n { font-size: .74rem; font-weight: 600; color: var(--muted); max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-item.on .th { box-shadow: 0 0 0 3px var(--pumpkin), 0 6px 18px rgba(200, 85, 27, .35); transform: translateY(-2px); }
+.bg-item.on span.n { color: var(--brown); }

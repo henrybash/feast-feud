@@ -1,0 +1,23 @@
+{
+  "name": "thanksgiving-reunion",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Thanksgiving family reunion: a photo booth with 4x6 prints and Feast Feud, a survey game show with a big-screen board and a phone host remote.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@mediapipe/tasks-vision": "1.2.2",
+    "express": "^4.22.3",
+    "nodemailer": "^6.10.1",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1c0e06">
+  <title>Feast Feud · Board</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/feud/board.css">
+</head>
+<body>
+  <!-- background: warm glow, sweeping spotlights, falling leaves -->
+  <div class="glow" aria-hidden="true"></div>
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="leaves-bg" id="leaves-bg" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <!-- ======== main round view ======== -->
+    <div class="round-view" id="round-view">
+      <header class="topbar">
+        <div class="mini-logo" id="mini-logo">Feast <span>Feud</span></div>
+        <div class="round-pill" id="round-pill"></div>
+        <div class="big-timer hidden" id="big-timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="track"/><circle cx="50" cy="50" r="44" class="bar" id="bt-bar"/></svg><span id="bt-secs">10</span></div>
+      </header>
+
+      <div class="middle">
+        <aside class="team" id="team-0"><div class="team-name"></div><div class="team-score">0</div><div class="team-tag">Playing</div></aside>
+
+        <div class="center">
+          <div class="bank" id="bank"><span class="bank-label">Round points</span><span class="bank-num" id="bank-num">0</span></div>
+          <h2 class="question" id="question"></h2>
+          <div class="board3d">
+            <div class="board-frame" id="board-frame">
+              <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+              <div class="answers" id="answers"></div>
+            </div>
+          </div>
+          <div class="strikes-row" id="strikes-row"></div>
+          <p class="caption" id="caption"></p>
+        </div>
+
+        <aside class="team" id="team-1"><div class="team-name"></div><div class="team-score">0</div><div class="team-tag">Playing</div></aside>
+      </div>
+      <div class="steal-banner hidden" id="steal-banner"></div>
+      <div class="answering hidden" id="answering"></div>
+    </div>
+
+    <!-- ======== fast feast ======== -->
+    <div class="fm-view hidden" id="fm-view">
+      <header class="fm-head">
+        <div class="mini-logo">Fast <span>Feast</span></div>
+        <div class="fm-timer" id="fm-timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="track"/><circle cx="50" cy="50" r="44" class="bar" id="fm-bar"/></svg><span id="fm-secs">20</span></div>
+        <div class="fm-goal">Goal <b id="fm-goal">200</b></div>
+      </header>
+      <div class="board3d fm3d">
+        <div class="fm-board board-frame" id="fm-frame">
+          <div class="bulbs" id="fm-bulbs" aria-hidden="true"></div>
+          <div class="fm-colwrap"><div class="fm-label" id="fm-label-1">Player 1</div><div class="fm-col" id="fm-col-1"></div></div>
+          <div class="fm-divider"></div>
+          <div class="fm-colwrap"><div class="fm-label" id="fm-label-2">Player 2</div><div class="fm-col" id="fm-col-2"></div></div>
+        </div>
+      </div>
+      <div class="fm-foot"><p class="caption fm-caption" id="fm-caption"></p><div class="fm-total" id="fm-total-box"><span>Total</span><b id="fm-total">0</b></div></div>
+    </div>
+  </div>
+
+  <!-- ======== full-screen overlays (the host picks what the TV shows) ======== -->
+  <div class="overlay title-card hidden" id="ov-title">
+    <div class="logo-leaves" id="logo-leaves"></div>
+    <h1 class="logo">Feast <span>Feud</span></h1>
+    <p class="logo-sub" id="logo-sub"></p>
+    <div class="vs" id="vs"></div>
+    <ol class="howto">
+      <li><b>Guess what people said.</b> We asked 100 people each question. The answers are hidden on the board.</li>
+      <li><b>Name them all.</b> Your team gets points for each answer it finds. A wrong guess is a strike — 3 strikes and the other team can steal.</li>
+      <li><b>Most points wins!</b> Later rounds are worth double, then triple.</li>
+    </ol>
+  </div>
+  <div class="overlay vs-card hidden" id="ov-vs">
+    <div class="vs-team left" id="vs-0"><span class="n"></span><span class="s"></span></div>
+    <div class="vs-mid">VS</div>
+    <div class="vs-team right" id="vs-1"><span class="n"></span><span class="s"></span></div>
+  </div>
+  <div class="overlay scores-card hidden" id="ov-scores">
+    <h2>Scoreboard</h2>
+    <div class="big-scores" id="big-scores"></div>
+  </div>
+  <div class="overlay text-card hidden" id="ov-text">
+    <div class="tc-leaves" id="tc-leaves"></div>
+    <p class="tc-text" id="tc-text"></p>
+  </div>
+  <div class="overlay blank-card hidden" id="ov-blank">
+    <div class="blank-logo">Feast <span>Feud</span></div>
+  </div>
+  <div class="overlay winner-card hidden" id="ov-final">
+    <p class="win-kicker">And the winners are…</p>
+    <h1 class="win-name" id="win-name"></h1>
+    <p class="win-score" id="win-score"></p>
+  </div>
+
+  <!-- ======== effects ======== -->
+  <div class="spot hidden" id="spot" aria-hidden="true"></div>
+  <div class="survey hidden" id="survey"><span>Survey</span><span>says…</span></div>
+  <div class="x-overlay" id="x-overlay" aria-hidden="true"><div class="xs" id="xs"></div><div class="nope hidden" id="nope"></div></div>
+  <div class="announce hidden" id="announce"></div>
+  <div class="lower-third hidden" id="lower-third"><span id="lt-text"></span></div>
+  <div class="fly hidden" id="fly"></div>
+  <div class="popfx hidden" id="pop"><div class="rays"></div><div class="pop-card" id="pop-card"><span class="pop-kicker" id="pop-kicker"></span><span class="pop-text" id="pop-text"></span><span class="pop-line" id="pop-line"></span><span class="pop-sub" id="pop-sub"></span></div></div>
+  <div class="goldflash hidden" id="goldflash"></div>
+  <div class="reactions" id="reactions" aria-hidden="true"></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <div class="start hidden" id="start">
+    <div class="start-box">
+      <h1 class="logo">Feast <span>Feud</span></h1>
+      <p>Click anywhere to start the board<br><small>(turns on sound and full screen)</small></p>
+    </div>
+  </div>
+  <div class="conn" id="conn">Connecting…</div>
+
+  <script src="/shared/leaf.js"></script>
+  <script src="/feud/sfx.js"></script>
+  <script src="/feud/board.js"></script>
+</body>
+</html>

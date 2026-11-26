@@ -1,0 +1,21 @@
+services:
+  reunion:
+    build: .
+    pull_policy: build      # always rebuild on "up" so code updates are never skipped
+    container_name: thanksgiving-reunion
+    restart: unless-stopped
+    # All settings live in .env next to this file:
+    #   PUBLIC_URL      address phones and the booth computer use, e.g. https://party.example.com
+    #   ADMIN_PASSWORD  booth admin panel (/remote-admin)
+    #   BOOTH_KEY       pairs the booth computer and its print agent over the internet
+    #   STAFF_PIN       staff panel on the booth screen (tap the title 3 times)
+    #   HOST_PIN        optional PIN for the Feast Feud host remote and editor
+    #   SMTP_*          optional, for the Email button
+    env_file: .env
+    environment:
+      PORT: 3000
+    ports:
+      # left number = the port you open in the browser (HOST_PORT in .env, default 3000)
+      - "${HOST_PORT:-3000}:3000"
+    volumes:
+      - ./data:/data

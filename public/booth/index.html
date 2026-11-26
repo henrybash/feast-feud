@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>Thanksgiving Photo Booth</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/booth/booth.css">
+  <link rel="stylesheet" href="/booth/staff.css">
+  <link rel="stylesheet" href="/booth/bg/bg.css">
+</head>
+<body>
+  <div class="leaves-bg" id="leaves-bg" aria-hidden="true"></div>
+  <div id="banners" class="banners" aria-live="polite"></div>
+  <main id="app">
+    <!-- ============ CAMERA ============ -->
+    <section id="screen-capture" class="screen active">
+      <header class="brand">
+        <span class="brand-leaf" id="brand-leaf-l"></span>
+        <div class="brand-text">
+          <!-- tap the title 3 times for the staff PIN pad -->
+          <h1 id="brand-word">Family Reunion</h1>
+          <p class="brand-sub" id="brand-sub">Thanksgiving 2026 · Photo Booth</p>
+        </div>
+        <span class="brand-leaf" id="brand-leaf-r"></span>
+      </header>
+
+      <div class="stage">
+        <div class="viewfinder" id="viewfinder">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="bgview" class="bgview hidden" aria-hidden="true"></canvas>
+          <div id="bg-loading" class="bg-loading hidden">Getting the backgrounds ready…</div>
+          <div class="vf-corner tl"></div><div class="vf-corner tr"></div>
+          <div class="vf-corner bl"></div><div class="vf-corner br"></div>
+          <div id="countdown" class="countdown" aria-live="assertive"></div>
+          <div id="shot-badge" class="shot-badge hidden"></div>
+          <div id="flash" class="flash"></div>
+          <div id="camera-error" class="camera-error hidden">
+            <p><b>Camera not available.</b></p>
+            <p class="small">Allow camera access in the browser. On the booth computer, open the booth with <b>Start-Booth.bat</b>.</p>
+            <button class="btn pumpkin" id="retry-camera">Try again</button>
+          </div>
+        </div>
+        <div id="thumbs" class="thumbs hidden"></div>
+      </div>
+
+      <div class="bg-picker hidden" id="bg-picker">
+        <span class="label">Background</span>
+        <div class="bg-list" id="bg-list"></div>
+      </div>
+
+      <div class="controls" id="controls">
+        <div class="option-group">
+          <span class="label">Format</span>
+          <div class="seg" data-name="mode">
+            <button data-value="single" class="on">Single</button>
+            <button data-value="strip">Strip of 4</button>
+          </div>
+        </div>
+
+        <button id="capture" class="capture" aria-label="Take photo">
+          <span class="ring"></span><span class="dot"></span>
+        </button>
+
+        <div class="option-group">
+          <span class="label">Timer</span>
+          <div class="seg" data-name="timer">
+            <button data-value="3" class="on">3s</button>
+            <button data-value="5">5s</button>
+            <button data-value="10">10s</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REVIEW ============ -->
+    <section id="screen-review" class="screen">
+      <div class="review">
+        <div class="preview-wrap">
+          <img id="result" alt="Your photo">
+          <div id="saving" class="saving">Saving…</div>
+        </div>
+        <div class="actions">
+          <h2>Gobble <em>gobble!</em></h2>
+          <p class="sub">Looking good. What next?</p>
+          <button class="btn big pumpkin print-btn" id="act-print"><span class="cool-bar" aria-hidden="true"></span><span class="ic">⎙</span><span class="lbl">Print</span></button>
+          <button class="btn big" id="act-qr"><span class="ic">▦</span>Get it on your phone</button>
+          <button class="btn big" id="act-email"><span class="ic">✉</span>Email</button>
+          <button class="btn big ghost" id="act-discard"><span class="ic">✕</span>Delete</button>
+          <button class="btn link" id="act-done">Done — take another</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MODALS ============ -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" id="modal-close" aria-label="Close">✕</button>
+
+      <div class="pane" data-pane="qr">
+        <h3>Scan to <em>save</em></h3>
+        <img id="qr-img" alt="QR code" class="qr">
+        <p class="small" id="qr-url"></p>
+        <p class="small warn hidden" id="qr-warn">Phones can't reach a "localhost" link. Set PUBLIC_URL on the server.</p>
+      </div>
+
+      <div class="pane" data-pane="email">
+        <h3>Send to <em>your inbox</em></h3>
+        <input id="email-input" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+        <p id="email-status" class="small status"></p>
+        <button class="btn big pumpkin" id="email-send">Send</button>
+      </div>
+
+      <div class="pane" data-pane="confirm">
+        <h3>Delete this <em>photo?</em></h3>
+        <p class="small">It won't be printed or shared.</p>
+        <div class="row">
+          <button class="btn ghost" id="discard-cancel">Keep it</button>
+          <button class="btn cranberry" id="discard-yes">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+  <div id="toast" class="toast"></div>
+  <div id="version" class="version"></div>
+  <iframe id="print-frame" title="print" aria-hidden="true"></iframe>
+
+  <!-- ============ BOOTH CLOSED (locked from the admin or staff panel) ============ -->
+  <div id="closed" class="closed hidden" aria-live="polite">
+    <div class="closed-inner">
+      <div class="closed-leaves" id="closed-leaves"></div>
+      <h2 id="closed-title">The booth is <em>closed.</em></h2>
+      <p id="closed-sub" class="closed-sub hidden">Please ask a staff member.</p>
+    </div>
+    <button id="closed-unlock" class="closed-unlock">Unlock</button>
+  </div>
+
+  <!-- ============ STAFF: PIN pad (tap the title 3 times) ============ -->
+  <div id="pin" class="overlay hidden">
+    <div class="pin-box">
+      <h3 id="pin-title">Staff <em>access</em></h3>
+      <div id="pin-dots" class="pin-dots"></div>
+      <p id="pin-msg" class="small status err"></p>
+      <div id="pinpad" class="pinpad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="cancel" class="soft">Cancel</button><button data-k="0">0</button><button data-k="back" class="soft">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAFF: panel ============ -->
+  <div id="staff" class="overlay staff hidden">
+    <div class="staff-sheet">
+      <header class="staff-head">
+        <h3>Staff <em>panel</em></h3>
+        <nav id="staff-tabs" class="staff-tabs">
+          <button data-tab="queue" class="on">Print queue</button>
+          <button data-tab="photos">Photos</button>
+          <button data-tab="admin">Admin panel ↗</button>
+        </nav>
+        <button id="staff-lock" class="btn ghost">Close the booth</button>
+        <button id="staff-close" class="btn">Done</button>
+      </header>
+      <div class="staff-body">
+        <section class="staff-pane" data-pane="queue"><div id="staff-queue"></div></section>
+        <section class="staff-pane hidden" data-pane="photos"><div id="staff-photos"></div></section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/leaf.js"></script>
+  <script src="/shared/scenes.js"></script>
+  <script type="module" src="/booth/bg/bg.js"></script>
+  <script src="/booth/layout.js"></script>
+  <script src="/booth/staff.js"></script>
+  <script src="/booth/booth.js"></script>
+</body>
+</html>

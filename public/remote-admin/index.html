@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Thanksgiving Booth Admin</title>
+  <link rel="stylesheet" href="/fonts/fraunces/400.css">
+  <link rel="stylesheet" href="/fonts/fraunces/400-italic.css">
+  <link rel="stylesheet" href="/fonts/fraunces/600.css">
+  <link rel="stylesheet" href="/fonts/outfit/400.css">
+  <link rel="stylesheet" href="/fonts/outfit/600.css">
+  <link rel="stylesheet" href="/fonts/outfit/700.css">
+  <link rel="stylesheet" href="/remote-admin/admin.css">
+</head>
+<body>
+  <!-- ============ LOADING (until the page knows whether you're signed in) ============ -->
+  <section id="loading" class="login">
+    <div class="login-card">
+      <h1>Booth <em>admin</em></h1>
+      <p class="muted" id="loading-text">Loading…</p>
+      <button class="btn hidden" id="loading-retry" type="button">Try again</button>
+      <a class="btn ghost hidden back-booth" href="/booth/" id="loading-back">← Back to booth</a>
+    </div>
+  </section>
+
+  <!-- ============ SIGN IN ============ -->
+  <section id="login" class="login hidden">
+    <form id="login-form" class="login-card">
+      <h1>Booth <em>admin</em></h1>
+      <p class="muted" id="login-note">Sign in to manage the photo booth.</p>
+      <input id="login-pass" type="password" autocomplete="current-password" placeholder="Admin password" required>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p id="login-err" class="err"></p>
+      <a class="btn ghost hidden back-booth" href="/booth/">← Back to booth</a>
+    </form>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="hidden">
+    <header class="top">
+      <div class="brand"><span>Booth</span> <em>admin</em></div>
+      <nav id="nav" class="nav">
+        <button data-view="overview" class="on">Overview</button>
+        <button data-view="activity">Activity <b id="err-badge" class="badge hidden"></b></button>
+        <button data-view="photos">Photos</button>
+        <button data-view="galleries">Galleries</button>
+        <button data-view="messages">Messages</button>
+        <button data-view="design">Design</button>
+        <button data-view="backgrounds">Backgrounds</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+      <div class="top-right">
+        <span id="live" class="live off" title="Live connection">Live</span>
+        <a class="btn small ghost" href="/" title="Reunion home: Feast Feud, booth">Reunion home</a>
+        <a class="btn small primary hidden back-booth" href="/booth/">← Back to booth</a>
+        <button id="logout" class="btn small ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section class="view" data-view="overview">
+        <div id="lockbar" class="lockbar">
+          <div class="lock-text">
+            <b id="lock-title">The booth is open</b>
+            <span id="lock-sub" class="muted">Lock it to show “The booth is closed.” on the booth screen. Staff can reopen it there with the code.</span>
+          </div>
+          <button class="btn primary" id="lock-btn">Lock booth</button>
+        </div>
+        <div class="cards" id="health"></div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Live camera</h2>
+              <label class="switch small-switch"><input type="checkbox" id="cam-auto"><span></span> Auto-refresh</label>
+              <button class="btn small" id="cam-refresh">Refresh</button>
+            </div>
+            <div class="cam">
+              <img id="cam-img" alt="Booth camera snapshot" class="hidden">
+              <div id="cam-empty" class="cam-empty">Press <b>Refresh</b> to see what the booth camera sees right now.</div>
+            </div>
+            <p class="muted" id="cam-time"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Paper</h2><span id="paper-pill" class="pill"></span></div>
+            <div class="paper-meter"><div id="paper-bar"></div></div>
+            <p id="paper-text" class="paper-text"></p>
+            <div class="form">
+              <div class="row gap wrap">
+                <label>Sheets left<input type="number" id="paper-left" min="0" max="10000" class="num"></label>
+                <label>Pack size<input type="number" id="paper-total" min="1" max="10000" class="num"></label>
+                <label>Warn at<input type="number" id="paper-warn" min="0" max="1000" class="num"></label>
+              </div>
+              <label>When it's out of paper
+                <select id="paper-onempty">
+                  <option value="hide">Hide the Print button (QR and email still work)</option>
+                  <option value="maintenance">Lock the booth: “Maintenance needed — please ask a staff member”</option>
+                  <option value="nothing">Do nothing</option>
+                </select>
+              </label>
+              <div class="row gap wrap">
+                <button class="btn primary" id="paper-save">Save</button>
+                <button class="btn" id="paper-refill">New pack loaded</button>
+                <button class="btn ghost" id="paper-off">Stop counting</button>
+              </div>
+              <p class="muted">Goes down by one for every printed sheet (strips and singles both use one 4×6 sheet).
+                “Out of paper” means the counter reached 0, or the printer itself reports it.
+                Everything goes back to normal by itself once paper is reloaded.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Quick controls</h2><span class="muted">Changes reach the booth screen instantly</span></div>
+          <div class="switches" id="quick"></div>
+          <div class="row wrap gap">
+            <button class="btn" id="reload-kiosk">Reload booth screen</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Print queue</h2><div class="row gap" id="queue-actions"></div></div>
+            <div id="queue"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Recent errors</h2><button class="btn small ghost" data-goto="activity" data-filter="error">See all</button></div>
+            <div id="errors"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Tonight so far</h2></div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="view hidden" data-view="activity">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Live activity</h2>
+            <div class="chips" id="feed-filter">
+              <button data-f="all" class="on">All</button>
+              <button data-f="error">Errors</button>
+              <button data-f="photo">Photos</button>
+              <button data-f="print">Printing</button>
+              <button data-f="email">Email</button>
+              <button data-f="qr">QR</button>
+              <button data-f="system">System</button>
+            </div>
+          </div>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </section>
+
+      <!-- PHOTOS -->
+      <section class="view hidden" data-view="photos">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Photos</h2>
+            <div class="chips" id="photo-filter">
+              <button data-f="kept" class="on">Kept</button>
+              <button data-f="discarded">Discarded</button>
+              <button data-f="all">All</button>
+            </div>
+            <input id="photo-search" class="search" placeholder="Search by email…">
+          </div>
+          <div class="pgrid" id="photos"></div>
+        </div>
+      </section>
+
+      <!-- HOST GALLERIES + COLLAGES -->
+      <section class="view hidden" data-view="galleries"><div id="host"></div></section>
+
+      <!-- MESSAGES -->
+      <section class="view hidden" data-view="messages">
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Show a message on the booth</h2></div>
+            <form id="msg-form" class="form">
+              <label>Message<textarea id="msg-text" maxlength="200" rows="3" placeholder="e.g. Printer is taking a break — scan the QR code to get your photo!" required></textarea></label>
+              <div class="row gap wrap">
+                <label>Style
+                  <select id="msg-tone"><option value="info">Navy</option><option value="success">Green</option><option value="warning">Red/alert</option></select>
+                </label>
+                <label>Show for
+                  <select id="msg-dur">
+                    <option value="0">Pinned (until removed)</option>
+                    <option value="1">1 minute</option>
+                    <option value="5">5 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="120">2 hours</option>
+                  </select>
+                </label>
+              </div>
+              <div class="preview-banner" id="msg-preview">Preview</div>
+              <button class="btn primary" type="submit">Post to booth screen</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>On screen now</h2></div>
+            <div id="msg-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DESIGN -->
+      <section class="view hidden" data-view="design">
+        <div class="design">
+          <div class="panel design-controls">
+            <div class="panel-head"><h2>Thanksgiving footer</h2></div>
+            <div id="design-controls"></div>
+          </div>
+          <div class="panel design-preview">
+            <div class="panel-head">
+              <h2>Live preview</h2>
+              <div class="chips" id="preview-mode"><button data-v="strip" class="on">Strip sheet</button><button data-v="single">Single</button></div>
+            </div>
+            <div class="preview-wrap"><canvas id="design-preview"></canvas></div>
+            <h3>Close-up</h3>
+            <canvas id="design-zoom" class="zoom"></canvas>
+            <p class="muted">Sample photos. Uses the same drawing code as the real prints.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKGROUNDS -->
+      <section class="view hidden" data-view="backgrounds">
+        <div class="panel">
+          <div class="panel-head"><h2>Virtual backgrounds</h2><span class="muted">The booth finds the people and puts a scene behind them. No green screen needed.</span></div>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" id="bg-enabled"><span></span> Replace the background behind people</label>
+            <label class="switch"><input type="checkbox" id="bg-guest"><span></span> Guests choose the background on the booth screen</label>
+            <label class="switch"><input type="checkbox" id="bg-none"><span></span> …including “No background”</label>
+          </div>
+          <p class="muted">Works best with people standing 1–3 m from the camera, in front of a plain wall. Flyaway hair and things held out at arm's length can look soft. If it ever struggles, switch it off here and the booth goes back to normal photos straight away.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Scenes</h2><span class="muted">Tick the ones to offer. ★ = selected when a new guest walks up.</span></div>
+          <div class="bg-grid" id="bg-grid"></div>
+          <div class="row gap wrap" style="margin-top:12px">
+            <label class="btn file-btn">Upload your own photo…<input type="file" id="bg-upload" accept="image/jpeg,image/png" hidden></label>
+            <span class="muted">Landscape photos work best (e.g. the family farm or the old house). Max 15 MB.</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Try it</h2><button class="btn small" id="bg-try">Try on the booth camera</button><label class="btn small ghost file-btn">Try on a photo…<input type="file" id="bg-try-file" accept="image/*" hidden></label></div>
+          <p class="muted" id="bg-try-msg">Takes a picture with the booth camera (or uses a photo you choose) and shows it with the ★ scene, exactly as it would print.</p>
+          <canvas id="bg-try-out" class="bg-try hidden"></canvas>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view hidden" data-view="settings">
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Features</h2></div>
+            <div class="switches" id="feat"></div>
+            <h3>Countdown timers</h3>
+            <div class="row gap" id="timers">
+              <label class="check"><input type="checkbox" value="3"> 3s</label>
+              <label class="check"><input type="checkbox" value="5"> 5s</label>
+              <label class="check"><input type="checkbox" value="10"> 10s</label>
+            </div>
+            <h3>Booth</h3>
+            <div class="switches"><label class="switch"><input type="checkbox" id="set-mirror"><span></span> Mirror the camera (selfie view)</label></div>
+            <label class="inline">Go back to the camera after <input type="number" id="set-idle" min="0" max="600" class="num"> seconds idle (0 = never)</label>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Printing</h2></div>
+            <div class="form">
+              <p class="muted">Printer, paper size and quality come from the Windows default printer on the booth computer.</p>
+              <label class="inline">Max prints per photo <input type="number" id="set-maxprints" min="0" max="20" class="num"> (0 = no limit)</label>
+              <div class="switches"><label class="switch"><input type="checkbox" id="set-hold"><span></span> Hold prints until staff/admin presses Print</label></div>
+              <button class="btn primary" id="save-print">Save printing</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Booth computer</h2><span class="muted">Windows PC with the webcam and printer</span></div>
+          <p>Download this folder, put it on the booth computer (e.g. the Desktop), unzip it and double-click <b>Start-Booth.bat</b>.
+            It starts the print agent, pairs the computer with this server and opens the booth full screen in Chrome.
+            The server address and booth key are already filled in.</p>
+          <div class="row gap wrap"><a class="btn primary" href="/api/admin/booth-pc.zip" download>Download booth computer files (.zip)</a></div>
+          <p class="muted">Keep the zip private: it contains the booth key. Make the 4×6 printer the Windows default printer on that computer.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Email (SMTP)</h2><span id="smtp-health" class="pill"></span></div>
+          <form id="smtp-form" class="form smtp">
+            <div class="row gap wrap">
+              <label class="grow">Server (host)<input id="smtp-host" placeholder="smtp.gmail.com" autocomplete="off"></label>
+              <label>Port<input id="smtp-port" type="number" class="num" placeholder="465"></label>
+              <label>Security
+                <select id="smtp-secure"><option value="true">SSL/TLS (465)</option><option value="false">STARTTLS (587)</option></select>
+              </label>
+            </div>
+            <div class="row gap wrap">
+              <label class="grow">Username (email)<input id="smtp-user" autocomplete="off"></label>
+              <label class="grow">Password / App Password<input id="smtp-pass" type="password" autocomplete="new-password" placeholder="(unchanged)"></label>
+            </div>
+            <div class="row gap wrap">
+              <label class="grow">Sender name<input id="smtp-fromname"></label>
+              <label class="grow">Subject<input id="smtp-subject"></label>
+            </div>
+            <label>Email text<textarea id="smtp-text" rows="2"></textarea></label>
+            <div class="row gap wrap">
+              <button class="btn primary" type="submit">Save email settings</button>
+              <button class="btn" type="button" id="smtp-test">Test connection</button>
+              <button class="btn ghost" type="button" id="smtp-reset">Reset to .env values</button>
+            </div>
+          </form>
+          <div class="row gap wrap test-row">
+            <input id="smtp-to" type="email" placeholder="Send a test email to…">
+            <button class="btn" id="smtp-send">Send test email</button>
+          </div>
+          <p id="smtp-result" class="result"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- photo drawer -->
+  <aside id="drawer" class="drawer hidden">
+    <div class="drawer-card">
+      <button class="x" id="drawer-close" aria-label="Close">✕</button>
+      <div id="drawer-body"></div>
+    </div>
+  </aside>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="/shared/leaf.js"></script>
+  <script src="/booth/layout.js"></script>
+  <script src="/shared/scenes.js"></script>
+  <script type="module" src="/booth/bg/bg.js"></script>
+  <script src="/remote-admin/backgrounds.js"></script>
+  <script src="/remote-admin/admin.js"></script>
+  <script src="/remote-admin/design.js"></script>
+  <script src="/party-theme.js"></script>
+  <script src="/remote-admin/collage.js"></script>
+  <script src="/remote-admin/host.js"></script>
+  <link rel="stylesheet" href="/remote-admin/host.css">
+</body>
+</html>

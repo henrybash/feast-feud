@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thanksgiving Reunion</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/shared/pages.css">
+  <style>
+    .hero { text-align: center; padding: 30px 0 34px; }
+    .hero .leafrow { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; }
+    .hero h1 { margin: 0; font: italic 400 clamp(2.6rem, 7vw, 4.6rem)/1 var(--serif); }
+    .hero p { margin: 12px 0 0; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--pumpkin); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .card h2 { font-size: 1.6rem; margin-bottom: 4px; }
+    .card h2 em { color: var(--pumpkin); }
+    .card > p { margin: 0 0 16px; color: var(--muted); }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .links a { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--cream); color: var(--brown); text-decoration: none; font-weight: 600; border: 1px solid var(--line); transition: background .15s, transform .12s; }
+    .links a:hover { background: var(--cream-2); transform: translateY(-1px); }
+    .links a small { display: block; font-weight: 400; color: var(--muted); }
+    .links .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 1.15rem; flex-shrink: 0; }
+    .phones { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+    .phones figure { margin: 0; text-align: center; }
+    .phones img { width: 150px; height: 150px; border-radius: 12px; border: 6px solid var(--gold-soft); background: var(--paper); }
+    .phones figcaption { font-weight: 600; margin-top: 6px; font-size: .92rem; }
+    code { background: var(--cream-2); padding: 2px 8px; border-radius: 6px; font-size: .92rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="leaves-bg" id="leaves-bg" aria-hidden="true"></div>
+  <div class="page">
+    <section class="hero">
+      <div class="leafrow" id="leafrow"></div>
+      <h1>Thanksgiving Reunion</h1>
+      <p>Photo booth · Feast Feud</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Photo <em>booth</em></h2>
+        <p>The booth computer runs it with <b>Start-Booth.bat</b> (camera + printer).</p>
+        <div class="links">
+          <a href="/booth/"><span class="ic" style="background:var(--pumpkin)">◉</span><span>Booth screen<small>Only on the booth computer</small></span></a>
+          <a href="/remote-admin"><span class="ic" style="background:var(--brown-2)">⚙</span><span>Booth admin<small>Print queue, printer, paper, design, photos, galleries</small></span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Feast <em>Feud</em></h2>
+        <p>Board on the TV, host remote on a phone.</p>
+        <div class="links">
+          <a href="/feud/board"><span class="ic" style="background:var(--cranberry)">▣</span><span>Game board<small>Put this on the TV / projector</small></span></a>
+          <a href="/feud/host"><span class="ic" style="background:var(--pumpkin)">☰</span><span>Host remote<small>Runs the game live</small></span></a>
+          <a href="/feud/editor"><span class="ic" style="background:var(--brown-2)">✎</span><span>Game editor<small>Questions, teams, rounds, sounds</small></span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>On a <em>phone</em></h2>
+        <p id="net">Phones must be on the same Wi-Fi as this laptop.</p>
+        <div class="phones">
+          <figure><img id="qr-host" alt=""><figcaption>Host remote</figcaption></figure>
+          <figure><img id="qr-admin" alt=""><figcaption>Booth admin</figcaption></figure>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="/shared/leaf.js"></script>
+  <script>
+    Autumn.fall(document.getElementById('leaves-bg'), 10);
+    document.getElementById('leafrow').innerHTML = Autumn.svg('#d9a23a', 34, -30) + Autumn.svg('#c8551b', 44, 0) + Autumn.svg('#8c1c2f', 34, 30);
+    fetch('/api/info').then((r) => r.json()).then((i) => {
+      document.getElementById('qr-host').src = i.qr.host;
+      document.getElementById('qr-admin').src = i.qr.admin;
+      document.getElementById('net').innerHTML = /localhost|127\.0\.0\.1/.test(i.base)
+        ? 'No Wi-Fi address found. Connect this laptop to Wi-Fi so phones can join.'
+        : `Phones on the same Wi-Fi can open <code>${i.base}</code>${i.hostPin ? ' (the host remote asks for the PIN)' : ''}.`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#3b2314">
+  <title>Feast Feud · Host</title>
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/feud/host.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-title"><b id="h-title">Feast Feud</b><span id="h-phase">Host remote</span></div>
+    <span class="dot" id="dot" title="Connection to the game"></span>
+    <button class="btn small ghost light" id="undo" disabled title="Take back the last thing you did">↶ Undo</button>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu">☰</button>
+  </header>
+
+  <nav class="menu hidden" id="menu">
+    <a href="/feud/board" target="_blank">Open the board ↗</a>
+    <a href="/feud/editor">Edit questions &amp; settings</a>
+    <button id="m-sound">Sound: on</button>
+    <button id="m-fm">Play Fast Feast now</button>
+    <button id="m-finish">Finish &amp; show winner</button>
+    <button id="m-new" class="danger">New game…</button>
+  </nav>
+
+  <!-- scores: tap a team to change its score -->
+  <section class="scores" id="scores"></section>
+
+  <main class="wrap">
+    <!-- what to do now: one instruction + the buttons for it -->
+    <section class="coach" id="coach">
+      <div class="coach-step" id="coach-step">Step</div>
+      <h2 id="coach-title"></h2>
+      <p id="coach-text"></p>
+      <div class="coach-actions" id="coach-actions"></div>
+    </section>
+
+    <!-- ================= MAIN ROUNDS ================= -->
+    <section class="panel hidden" id="p-round">
+      <div class="round-head">
+        <span class="pill" id="r-label">Round 1</span>
+        <span class="pill mult hidden" id="r-mult">×2</span>
+        <button class="linkbtn" id="r-change">Change question</button>
+      </div>
+      <h2 class="q" id="r-question"></h2>
+      <div class="qbar" id="qbar">
+        <button class="btn pumpkin big-btn" id="q-reveal">🎤 Reveal the question on TV</button>
+        <button class="btn ghost small hidden" id="q-hide">Hide question again</button>
+      </div>
+      <div class="who" id="who">
+        <span class="step-label">Who's answering? <span class="hint">(lights them up on the TV and makes their team the one playing)</span></span>
+        <div class="who-teams" id="who-teams"></div>
+        <div class="who-name-row"><input id="who-name" maxlength="30" autocomplete="off" placeholder="Name (optional), e.g. Uncle Bob"></div>
+        <div class="who-chips" id="who-chips"></div>
+      </div>
+      <div class="reveal-style"><span class="step-label">When I tap an answer</span><div class="seg" id="reveal-style"><button data-rs="plain">Just flip</button><button data-rs="party">Flip + 🎉</button><button data-rs="top">🥁 on #1</button></div><small class="hint" id="rs-hint"></small></div>
+      <p class="hint" id="r-hint">Tap an answer when someone says it. Tap it again to flip it back.</p>
+      <div class="answers" id="r-answers"></div>
+
+      <div class="wrong" id="wrong-box">
+        <input id="said" maxlength="50" autocomplete="off" placeholder="What did they say? (optional)">
+        <button class="strike" id="wrong"><span>✕</span><b id="wrong-label">Wrong</b></button>
+      </div>
+    </section>
+
+    <!-- fix anything, any time -->
+    <section class="panel hidden" id="p-fix">
+      <details id="fix-details">
+        <summary>Fix or adjust <span class="hint">(points, strikes, question, who's playing)</span></summary>
+        <div class="fix-grid">
+          <div class="fix-row"><span>Round points</span>
+            <div class="stepper"><button data-bank="-10">−10</button><button data-bank="-1">−1</button><button class="val" id="fx-bank">0</button><button data-bank="1">+1</button><button data-bank="10">+10</button></div></div>
+          <div class="fix-row"><span>Strikes</span>
+            <div class="stepper"><button id="fx-strike-minus">−</button><button class="val" id="fx-strikes">0</button><button id="fx-strike-plus">+</button></div></div>
+          <div class="fix-row"><span>Playing</span><div class="two" id="fx-control"></div></div>
+          <div class="fix-row"><span>Board</span><div class="two"><button class="btn small ghost" id="fx-reveal-rest">Reveal the rest</button><button class="btn small ghost" id="fx-change">Change question</button></div></div>
+          <div class="fix-row"><span>Round</span><div class="two"><button class="btn small ghost" id="fx-noaward">Nobody gets points</button><button class="btn small ghost" id="fx-next">Skip to next round</button></div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= FAST FEAST ================= -->
+    <section class="panel hidden" id="p-fm">
+      <div class="fm-steps" id="fm-steps"></div>
+      <div class="timer-card" id="timer-card">
+        <span class="timer" id="fm-time">20</span>
+        <button class="btn pumpkin big-btn" id="fm-go">Start timer</button>
+        <button class="btn ghost small" id="fm-reset">Reset</button>
+      </div>
+      <div id="fm-rows"></div>
+      <details class="fm-more">
+        <summary>More Fast Feast options</summary>
+        <div class="fix-grid">
+          <label class="switch"><input type="checkbox" id="fm-hide"><span></span>Cover Player 1's answers on the board</label>
+          <div class="two"><button class="btn small ghost" data-fmp="1">Back to Player 1</button><button class="btn small ghost" data-fmp="2">Go to Player 2</button></div>
+          <div class="two"><button class="btn small ghost" id="fm-restart">Restart Fast Feast</button><button class="btn small ghost" id="fm-exit">Back to the main game</button></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- what the TV shows -->
+    <section class="panel">
+      <span class="step-label">The TV shows</span>
+      <div class="tv-grid">
+        <button class="tv-btn" data-ov=""><b>🎯</b>The game</button>
+        <button class="tv-btn" data-ov="title"><b>🦃</b>Title &amp; rules</button>
+        <button class="tv-btn" data-ov="vs"><b>⚔️</b>Teams</button>
+        <button class="tv-btn" data-ov="scores"><b>🏆</b>Scoreboard</button>
+        <button class="tv-btn" data-ov="text"><b>💬</b>My message</button>
+        <button class="tv-btn" data-ov="blank"><b>🌙</b>Blank</button>
+      </div>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="v-captions"><span></span>Help line under the board</label>
+        <label class="switch"><input type="checkbox" id="v-scores"><span></span>Hide the scores</label>
+      </div>
+    </section>
+  </main>
+
+  <!-- fun bar: always at the bottom -->
+  <div class="funbar" id="funbar">
+    <div class="quick" id="quick-emoji"></div>
+    <button class="fun-open" id="fun-open">🎉 Fun</button>
+  </div>
+  <div class="fun-bg hidden" id="fun-bg">
+    <div class="fun-sheet">
+      <div class="fun-head">
+        <nav class="fun-tabs" id="fun-tabs">
+          <button data-ft="react" class="on">Reactions</button>
+          <button data-ft="sound">Sounds</button>
+          <button data-ft="fx">Effects</button>
+          <button data-ft="say">Say &amp; time</button>
+        </nav>
+        <button class="fun-close" id="fun-close" aria-label="Close">✕</button>
+      </div>
+      <div class="fun-pane" data-fp="react">
+        <label class="switch"><input type="checkbox" id="em-big"><span></span>Big burst (fills the screen)</label>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+      <div class="fun-pane hidden" data-fp="sound">
+        <div class="snd-grid" id="snd-grid"></div>
+        <span class="step-label">Sounds play on</span>
+        <div class="seg" id="snd-out"><button data-out="board">TV / board</button><button data-out="host">This phone</button><button data-out="both">Both</button></div>
+        <p class="hint">No speaker on the TV? Choose <b>This phone</b> and the sounds come out of this phone instead.</p>
+      </div>
+      <div class="fun-pane hidden" data-fp="fx">
+        <div class="fx-grid" id="fx-grid"></div>
+      </div>
+      <div class="fun-pane hidden" data-fp="say">
+        <span class="step-label">Message on the TV</span>
+        <textarea id="say-text" rows="2" maxlength="160" placeholder="e.g. Grandma wins the pie-eating contest! 🥧"></textarea>
+        <div class="two"><button class="btn" id="say-banner">Show at the bottom</button><button class="btn pumpkin" id="say-full">Show full screen</button></div>
+        <div class="chips" id="say-presets"></div>
+        <span class="step-label">Countdown on the TV</span>
+        <div class="chips" id="timer-chips"><button data-t="5">5 s</button><button data-t="10">10 s</button><button data-t="15">15 s</button><button data-t="30">30 s</button><button data-t="60">1 min</button><button data-t="0" class="stop">Stop</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pin hidden" id="pin">
+    <form class="pin-box" id="pin-form">
+      <h2>Host <em>PIN</em></h2>
+      <input id="pin-input" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <p class="hint err" id="pin-err"></p>
+      <button class="btn pumpkin wide">Unlock</button>
+    </form>
+  </div>
+
+  <div class="sheet-bg hidden" id="sheet-bg"><div class="sheet" id="sheet"></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="/feud/sfx.js"></script>
+  <script src="/feud/host.js"></script>
+  <script src="/feud/host-fun.js"></script>
+</body>
+</html>

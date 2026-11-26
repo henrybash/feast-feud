@@ -1,0 +1,11 @@
+# Booth computer settings. Easiest: download a ready-made copy of this whole folder from the
+# admin panel (Settings > Booth computer), which fills these in for you.
+#
+# Address of the reunion server:
+#   Through the Cloudflare tunnel (camera needs https):  BOOTH_URL=https://party.example.com
+#   On the same network as the server:                    BOOTH_URL=http://192.168.1.20:3000
+#   Server running on this same computer:                 BOOTH_URL=http://localhost:3000
+BOOTH_URL=http://localhost:3000
+#
+# Must match BOOTH_KEY on the server (in ~/thanksgiving-reunion/.env). Not needed for localhost.
+BOOTH_KEY=
