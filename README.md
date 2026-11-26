@@ -15,8 +15,8 @@ Pick **one** of these. Each takes about five minutes.
 
 ### A. Docker (Linux server, Mac or Windows with Docker Desktop)
 ```bash
-git clone https://github.com/henrybash/thanksgiving-reunion.git
-cd thanksgiving-reunion
+git clone https://github.com/henrybash/feast-feud.git
+cd feast-feud
 cp .env.example .env        # then open .env and set ADMIN_PASSWORD, BOOTH_KEY, STAFF_PIN (and HOST_PIN if you like)
 docker compose up -d --build
 ```
